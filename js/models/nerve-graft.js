@@ -51,15 +51,16 @@ DECK.model('nerve-graft', function (K) {
   patch.add(new T.Mesh(K.roundBox(3.0, 0.14, 3.6, 0.06, 3), K.mat('shell', { color: '#f2f3f6' })));
   var plug = new T.Mesh(K.roundBox(1.5, 0.8, 1.8, 0.22, 3), K.mat('polymer')); plug.position.y = 0.47; patch.add(plug);
   K.ink(dev, { hull: 1.5, edges: false });
-  var np = nerveC.getPoint(0.4); anchors.nerve = K.anchor(dev, np.x, np.y, np.z, 'nerve');
-  var bp = bundles[2].getPoint(0.5); anchors.bundle = K.anchor(dev, bp.x, bp.y, bp.z, 'bundle');
+  /* 'nerve': the cut nerve's end, where a bundle enters its graft; 'bundle': the nerve trunk (a bundle of fibres) before it splits */
+  var np = bundles[0].getPoint(0.8); anchors.nerve = K.anchor(dev, np.x, np.y, np.z, 'nerve');
+  var bp = nerveC.getPoint(0.4); anchors.bundle = K.anchor(dev, bp.x, bp.y, bp.z, 'bundle');
   anchors.graft = K.anchor(grafts[1], 0, 0.9, 0.6, 'graft');
   var wp = wires[0].getPoint(0.66); anchors.wire = K.anchor(dev, wp.x, wp.y, wp.z, 'wire');
 
   /* ---------- pulses: weak in the nerve, strong out of the active graft ---------- */
   var nerveP = AK.pulses(K, AK.chain(K, [nerveC, bundles[1]], 40), { color: C.blue, count: 5, size: 0.17, speed: 3.5 });
   nerveP.group.traverse(function (m) { if (m.isSprite) m.material.opacity = 0.25; });
-  var graftP = AK.pulses(K, wires[1], { color: C.blue, count: 3, size: 0.5, speed: 6 });
+  var graftP = AK.pulses(K, wires[1], { color: C.blue, count: 3, size: 0.2, speed: 6 });   // (stronger than the nerve's, but small enough not to read as parts)
   root.add(nerveP.group, graftP.group);
 
   return {

@@ -21,7 +21,7 @@
         { tags: ['unit'], focus: ['unit', 'belt', 'cables'], pulses: { path: ['unit', 1] } },
         { tags: ['hand'], focus: ['prosthesis'], pulses: ['path'] }] },
     6: { model: 'clothespin-test', assemble: true, camera: { zoom: 1.05 }, tags: [
-      { at: 'pins', text: 'clothespins: low bar to high bar', color: C.muscle, side: 't' },
+      { at: 'pins', text: 'clothespins: horizontal to vertical bar', color: C.muscle, side: 't' },
       { at: 'hand', text: 'prosthesis', color: C.muscle, side: 'r' }] },
     7: { model: 'bone-anchor', assemble: true, pulses: ['out', 'back'], camera: { zoom: 1.06 }, tags: [
       { at: 'cuff', text: 'cuff on a nerve', sub: 'touch in', color: C.muscle, side: 'b' },
@@ -38,7 +38,7 @@
       { at: 'pair', text: 'muscle pair', color: C.muscle, side: 'l' },
       { at: 'link', text: 'link', sub: 'one contracts, the other stretches', color: C.muscle, side: 'l' },
       { at: 'electrodes', text: 'electrodes on the skin', color: C.skin, side: 'r' },
-      { at: 'ankle', text: 'bionic ankle', sub: '41 % higher top walking speed', color: C.muscle, side: 'r' }] },
+      { at: 'ankle', text: 'bionic leg', sub: '41 % higher top walking speed', color: C.muscle, side: 'r' }] },
     10: { model: 'nerve-cuff-hand', pulses: ['touch'], camera: { zoom: 0.85 }, tags: [
       { at: 'cuff', text: 'cuff around the nerve', sub: '8 contacts, does not pierce it', color: C.muscle, side: 'l', wrap: 190 },
       { at: 'stim', text: 'stimulator', color: C.muscle, side: 'l' },

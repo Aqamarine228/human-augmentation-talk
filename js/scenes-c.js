@@ -23,23 +23,23 @@
       { at: 'slow', text: 'without touch: 20.9 s', sub: 'per object', color: C.grey, side: 'b' },
       { at: 'fast', text: 'with touch: 10.2 s', sub: 'per object', color: C.brain, side: 'b' },
       { at: 'platform', text: 'raised platform', color: C.brain, side: 'r' },
-      { at: 'objects', text: 'test objects: block, ball, cup', color: C.brain, side: 'l' },
+      { at: 'objects', text: 'test object (one of eight)', color: C.brain, side: 'l' },
       { at: 'hand', text: 'robot hand', color: C.brain, side: 't' }] },
     20: { model: 'touch-map-hand', pulses: ['many', 'one'], camera: { zoom: 1.15 }, tags: [
       { at: 'array', text: 'still felt after 1,500 days', sub: 'with less current (Hughes 2021)', color: C.brain, side: 't' },
       { at: 'many', text: 'several neighbours together', sub: 'stronger, better placed (Greenspon 2025)', color: C.brain, side: 'r' },
       { at: 'one', text: 'one electrode: faint', sub: 'hard to place', color: C.brain, side: 'l' },
-      { at: 'block', text: '14 people, 17 years', sub: 'no brain infection, no lasting harm in year 1', color: C.brain, side: 'b' }] },
+      { at: 'block', text: '14 people, 17 years', sub: 'no brain infection, no lasting harm in year 1 (Rubin 2023)', color: C.brain, side: 'b' }] },
     21: { model: 'handwriting', assemble: true, pulses: ['trace'], camera: { zoom: 1.1 }, tags: [
       { at: 'arrays', text: '2 needle arrays, hand area', color: C.brain, side: 't' },
       { at: 'trace', text: 'each letter read from the brain', color: C.skin, side: 't' },
-      { at: 'hand', text: 'tries to write; the hand hardly moves', color: C.brain, side: 'b' },
+      { at: 'hand', text: 'tries to write by hand', color: C.brain, side: 'b' },
       { at: 'screen', text: '90 characters a minute', sub: '94 % correct', color: C.brain, side: 'r' }] },
     22: { model: 'speech-arrays', pulses: ['words'], camera: { zoom: 0.95 }, tags: [
       { at: 'arrays', text: '4 needle arrays, 256 electrodes', sub: 'area that controls speaking', color: C.brain, side: 't' },
       { at: 'screen', text: 'at home, nearly 2 years', sub: 'about 2 million words, 56 a minute on average', color: C.brain, side: 't' },
       { at: 'mouth', text: 'tries to speak', color: C.brain, side: 'b' }] },
-    23: { model: 'thread-implant', assemble: true, camera: { zoom: 1.25 }, tags: [
+    23: { model: 'thread-implant', assemble: true, camera: { zoom: 1.15 }, tags: [
       { at: 'threads', text: 'thin flexible threads', sub: 'up to 3,072 electrodes on 96 threads, rats only (2019)', color: C.brain, side: 'b' },
       { at: 'implant', text: 'implant in the skull', sub: 'no peer-reviewed human results found', color: C.brain, side: 't' },
       { at: 'robot', text: 'placed by a robot, thread by thread', color: C.brain, side: 't' },

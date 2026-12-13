@@ -1,5 +1,5 @@
 /* Model "clothespin-test" (slide 6). One idea: the clothespin test is a prosthetic hand moving three spring clothespins
- * from a low horizontal bar to a high vertical bar against the clock; the card prints the times (about 4 s healthy arm,
+ * from a low horizontal bar to a high vertical bar against the clock; the card prints the times (about 4 s healthy adults,
  * 28 s sensors in the muscle, 40 s sensors on the skin).
  * Contents: test board with a low horizontal bar on two posts (running obliquely so the pins show their side profile)
  * and a tall vertical bar; three spring clothespins (two tapered prongs, steel coil, jaw open round the bar): one still
@@ -140,15 +140,19 @@ DECK.model('clothespin-test', function (K) {
   var cfoot = new T.Mesh(K.roundBox(CW * 0.7, 1.0, 6, 0.3, 3), K.mat('polymer')); cfoot.position.set(0, 0.5, -1.2); card.add(cfoot);
   var face = new T.Group(); face.position.set(0, 1.0 + CH / 2, -0.6); face.rotation.x = -0.1; card.add(face);
   face.add(new T.Mesh(K.roundBox(CW, CH, 0.5, 0.45, 3), K.mat('shell', { color: '#fbfcfe' })));
-  var ROWS = [[4, C.healthy, 'about 4 s', 'healthy arm'], [28, C.muscle, '28 s', 'sensors in the muscle'], [40, C.blue, '40 s', 'sensors on the skin']];
+  /* a label given as a list: the first wording that fits the card, else the last one (shrunk to fit as a last resort) */
+  var ROWS = [[4, C.healthy, 'about 4 s', ['healthy adults (Kyberd 2018)', 'healthy adults, other study']], [28, C.muscle, '28 s', 'sensors in the muscle'], [40, C.blue, '40 s', ['sensors on the skin (2 patients)', 'skin sensors (2 patients)']]];
   var M0 = 1.5, rowT = function (i) { return CH / 2 - 2.4 - i * 6.0; };
   var PX = 2048, PPC = PX / CW;
   var txt = textPlane(CW, CH, PX, Math.round(CH * PPC), function (c, w, hh) {
     ROWS.forEach(function (r, i) {
       var y = (CH / 2 - rowT(i)) * PPC, x = M0 * PPC;
       c.textBaseline = 'middle'; c.font = '700 ' + Math.round(2.45 * PPC) + 'px "PT Sans", Arial, sans-serif'; c.fillStyle = r[1]; c.fillText(r[2], x, y);
-      var w1 = c.measureText(r[2] + ' ').width; c.font = '500 ' + Math.round(2.2 * PPC) + 'px "PT Sans", Arial, sans-serif'; c.fillStyle = '#2a3346';
-      c.fillText('   ' + r[3], x + w1, y);
+      var w1 = c.measureText(r[2] + ' ').width, fs = 2.2 * PPC, room = (CW - M0 - 0.8) * PPC - w1, labs = [].concat(r[3]), lab = labs[labs.length - 1];
+      c.font = '500 ' + Math.round(fs) + 'px "PT Sans", Arial, sans-serif'; c.fillStyle = '#2a3346';
+      for (var q = 0; q < labs.length; q++) if (c.measureText('   ' + labs[q]).width <= room) { lab = labs[q]; break; }
+      var lw = c.measureText('   ' + lab).width; if (lw > room) c.font = '500 ' + Math.floor(fs * room / lw) + 'px "PT Sans", Arial, sans-serif';
+      c.fillText('   ' + lab, x + w1, y);
     });
   });
   txt.position.z = 0.27; face.add(txt);

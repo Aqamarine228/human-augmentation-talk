@@ -888,6 +888,8 @@
     function overlaps(a, b, m) { return a.x < b.x + b.w + m && b.x < a.x + a.w + m && a.y < b.y + b.h + m && b.y < a.y + a.h + m; }
     var placed = [], items = [], swayR = (st.sway || 0) * Math.PI / 180, rot0 = inst.pivot.rotation.y;
     function projAt(an, ry) { inst.pivot.rotation.y = ry; inst.pivot.updateMatrixWorld(true); var p = project(inst, an); inst.pivot.rotation.y = rot0; inst.pivot.updateMatrixWorld(true); return p; }
+    /* every tag's anchor dot (rest pose and both sway extremes): no leader may pass through another tag's dot */
+    var dots = defs.map(function (d) { var an = inst.def.anchors && inst.def.anchors[d.at]; if (!an) return []; var p = project(inst, an); return swayR ? [p, projAt(an, rot0 + swayR), projAt(an, rot0 - swayR)] : [p]; });
     defs.forEach(function (d, i) {
       var an = inst.def.anchors && inst.def.anchors[d.at], A = an ? project(inst, an) : null;
       /* the live deck sways the model by +-sway degrees, so the leader moves: it must stay clear of the other boxes at both extremes */
@@ -920,6 +922,10 @@
             for (var v = 0; v < As.length && !hit; v++) hit = segBox(As[v], rectPoint(r, As[v]), pq.r, 8);
             for (v = 0; v < pq.As.length && !hit; v++) hit = segBox(pq.As[v], rectPoint(pq.r, pq.As[v]), r, 8);
             if (hit) c += 5000;
+          }
+          for (q = 0; q < dots.length && c < bestC; q++) {
+            if (q === i) continue;
+            for (v = 0; v < As.length; v++) { var o = dots[q][v] || dots[q][0]; if (o && Math.hypot(o.x - As[v].x, o.y - As[v].y) > 9 && segBox(As[v], rectPoint(r, As[v]), { x: o.x - 6, y: o.y - 6, w: 12, h: 12 }, 0)) { c += 5000; break; } }
           }
           if (c < bestC) { bestC = c; best = r; }
         }
@@ -1333,6 +1339,9 @@
             var a = { x: +ln.getAttribute('x1'), y: +ln.getAttribute('y1') }, b = { x: +ln.getAttribute('x2'), y: +ln.getAttribute('y2') };
             tagLayout.forEach(function (o, j) {
               if (j !== k && segBox(a, b, { x: o.tx, y: o.ty, w: o.w, h: o.h }, 0)) lbBad.push(s.n + ': "' + it.d.text + '" through "' + o.d.text + '"' + (pi ? (pi === 1 ? ' (sway +)' : ' (sway -)') : ''));
+              /* ...nor through another tag's anchor dot (dot radius about 4.5 px) */
+              var lo = lines[j], ox = lo ? +lo.getAttribute('x1') : NaN, oy = lo ? +lo.getAttribute('y1') : NaN;
+              if (j !== k && lo && Math.hypot(ox - a.x, oy - a.y) > 9 && segBox(a, b, { x: ox - 4.5, y: oy - 4.5, w: 9, h: 9 }, 0)) lbBad.push(s.n + ': "' + it.d.text + '" through the dot of "' + o.d.text + '"' + (pi ? (pi === 1 ? ' (sway +)' : ' (sway -)') : ''));
             });
           });
         });
@@ -1341,7 +1350,7 @@
     });
     step(function () {
       var uniq = lbBad.filter(function (x, q) { return lbBad.indexOf(x) === q; });
-      ok('no leader passes through another tag on any slide (' + lbN + ' slides with tags, rest pose and both sway extremes)', !uniq.length && !lbSkip.length, (uniq.join('; ') + (lbSkip.length ? ' not laid out: ' + lbSkip.join(',') : '')).slice(0, 600));
+      ok('no leader passes through another tag or its anchor dot on any slide (' + lbN + ' slides with tags, rest pose and both sway extremes)', !uniq.length && !lbSkip.length, (uniq.join('; ') + (lbSkip.length ? ' not laid out: ' + lbSkip.join(',') : '')).slice(0, 600));
       go(0, { force: true }); finish();
     });
     step(function () { console.info('[test] ' + log.join(' | ')); document.title = 'TEST ' + (log.join(' | ').indexOf('FAIL') < 0 && log.join('').indexOf('ERROR') < 0 ? 'ALL PASS' : 'SOME FAIL'); });

@@ -4,7 +4,7 @@
   var C = { skin: '#04316A', muscle: '#A32E42', vein: '#2B4C9F', surface: '#2B4C9F', brain: '#69478E', healthy: '#17705F' };
   Object.assign(DECK.SCENES, {
     11: { model: 'eeg-cap', pulses: ['order', 'fan'], tags: [
-      { at: 'cap', text: 'cap of electrodes on the scalp', sub: '1991 cursor, 2004 two directions', color: C.skin, side: 't' },
+      { at: 'cap', text: 'cap of electrodes on the scalp', color: C.skin, side: 't' },
       { at: 'brain', text: 'the order to move', color: C.skin, side: 'l' },
       { at: 'break', text: 'break in the spinal cord', color: C.muscle, side: 'l' },
       { at: 'layers', text: 'skull and skin blur the signal', color: C.skin, side: 'b' }] },
@@ -24,21 +24,21 @@
         { tags: ['stent'], focus: ['stent'], pulses: { lead: [0, 0.18] } },
         { tags: ['unit'], focus: ['lead', 'unit'], pulses: ['lead'] }] },
     14: { model: 'typing-screen', pulses: ['click'], camera: { zoom: 0.93, az: -12, el: 20 }, tags: [
-      { at: 'receiver', text: 'receiver on the skin', color: C.vein, side: 'r' },
-      { at: 'unit', text: 'implanted unit', sub: '12 months: no death, no lasting harm', wrap: 230, color: C.vein, side: 'b' },
-      { at: 'key', text: 'click: moving or resting', sub: 'offline: right in 85 % of cases', color: C.vein, side: 't' },
       { at: 'screen', text: 'about 17 correct characters a minute', color: C.vein, side: 't' },
-      { at: 'tracker', text: 'eye tracker moves the cursor', color: C.vein, side: 'b' }] },
+      { at: 'key', text: 'click: moving or resting', sub: 'later analysis: right in 85 % of cases', color: C.vein, side: 't' },
+      { at: 'tracker', text: 'eye tracker moves the cursor', color: C.vein, side: 'b' },
+      { at: 'receiver', text: 'receiver on the skin', color: C.vein, side: 'b' },
+      { at: 'unit', text: 'implanted unit', sub: '12 months: no death, no lasting harm', wrap: 230, color: C.vein, side: 'l' }] },
     15: { model: 'strip-system', assemble: true, pulses: ['signal'], tags: [
       { at: 'hole', text: 'hole of 1 cm in the skull', color: C.surface, side: 't' },
       { at: 'strip', text: 'electrode strip on the brain', color: C.surface, side: 'r' },
       { at: 'wire', text: 'wire under the skin', color: C.surface, side: 'r' },
       { at: 'transmitter', text: 'transmitter in the chest', sub: 'no plug, no wire through the skin', color: C.surface, side: 'b' },
-      { at: 'antenna', text: 'antenna on the skin', color: C.surface, side: 'r' }] },
+      { at: 'antenna', text: 'antenna on the chest', color: C.surface, side: 'r' }] },
     16: { model: 'strip-home', pulses: ['signal'], camera: { zoom: 1.07 }, tags: [
       { at: 'implant', text: 'same implant, no technical fault', color: C.surface, side: 't' },
       { at: 'tablet', text: 'mostly to call the caregiver', color: C.surface, side: 't' },
       { at: 'year6', text: 'from year six the use fell', sub: 'brain signal probably weaker', color: C.surface, side: 'b' },
-      { at: 'years', text: 'used more each year', color: C.surface, side: 'b' }] }
+      { at: 'years', text: 'used more over the years', color: C.surface, side: 'b' }] }
   });
 })();

@@ -95,13 +95,16 @@ DECK.model('typing-screen', function (K) {
   var scrG = new T.Group(); scrG.position.set(0, SY, 0); scrG.rotation.x = tilt; tabG.add(scrG);
   var screen = new T.Mesh(new T.PlaneGeometry(SW, SH), new T.MeshBasicMaterial({ map: tex, toneMapped: false, transparent: true })); screen.position.z = 0.67; screen.userData.noInk = true; scrG.add(screen);
   function onScreen(px, py) { return V((px / 1500 - 0.5) * SW, (0.5 - py / 1000) * SH, 0.75); }
-  var tl = onScreen(1000, 140); anchors.screen = K.anchor(scrG, tl.x, tl.y, tl.z, 'screen');
+  var tl = onScreen(230, 52); anchors.screen = K.anchor(scrG, tl.x, tl.y, tl.z, 'screen');   /* top edge of the typed-text line, left part: the tag above the monitor reaches it with a short leader that crosses no keys */
   var keyL = onScreen(kp[0], kp[1]), keyA = onScreen(kp[0] + 58, kp[1] - 78); anchors.key = K.anchor(scrG, keyA.x, keyA.y, keyA.z, 'key');   /* top right corner of the lit key */
   anchors.tracker = K.anchor(tabG, 6, 0.9, 4.8, 'tracker');
   /* gaze: dashed line from the eyes to the key */
   root.updateMatrixWorld(true);
   var eye = bust.localToWorld(B.headPt(0.33, 1.6, 0.98)), keyW = scrG.localToWorld(keyL.clone()), gaze = new T.Group(); root.add(gaze);
-  for (var i = 0; i < 30; i += 2) gaze.add(K.inkLine([eye.clone().lerp(keyW, i / 30), eye.clone().lerp(keyW, (i + 1) / 30)], { color: C.vein, px: 1.8, opacity: 0.7 }));
+  /* the dashes stop at the screen's left frame (where the line enters the screen), so they never run through the key rows */
+  var eL = scrG.worldToLocal(eye.clone()), kL = keyL.clone(), xEdge = -SW / 2 - 0.6, tEnd = (eL.x - kL.x) !== 0 ? Math.min(1, Math.max(0.2, (eL.x - xEdge) / (eL.x - kL.x))) : 1;
+  var gEnd = eye.clone().lerp(keyW, tEnd);
+  for (var i = 0; i < 22; i += 2) gaze.add(K.inkLine([eye.clone().lerp(gEnd, i / 21), eye.clone().lerp(gEnd, (i + 1) / 21)], { color: C.vein, px: 1.8, opacity: 0.7 }));
   /* signal control unit: a small box on the table beside the screen; cable from the receiver in, short cable out to the tablet */
   var box = new T.Group(); box.position.set(-0.5, TY, 3.5); box.rotation.y = -0.42; root.add(box);
   var boxB = new T.Mesh(K.roundBox(7, 2.6, 4.6, 0.5, 3), K.mat('shell', { color: '#dfe3ea' })); boxB.position.y = 1.3; box.add(boxB);
