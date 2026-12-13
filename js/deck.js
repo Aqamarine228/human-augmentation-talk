@@ -853,6 +853,7 @@
     function o(p, q, r) { return (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x); }
     return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0;
   }
+  var DOTM = 16;   // clearance in px between a leader and any other tag's anchor dot (placer and self-test)
   function segBox(a, b, r, m) {   // does the segment a-b pass through the box r grown by m px on every side (Liang-Barsky clip)
     var dx = b.x - a.x, dy = b.y - a.y, t0 = 0, t1 = 1, P = [-dx, dx, -dy, dy], Qs = [a.x - (r.x - m), r.x + r.w + m - a.x, a.y - (r.y - m), r.y + r.h + m - a.y];
     for (var i = 0; i < 4; i++) {
@@ -888,7 +889,7 @@
     function overlaps(a, b, m) { return a.x < b.x + b.w + m && b.x < a.x + a.w + m && a.y < b.y + b.h + m && b.y < a.y + a.h + m; }
     var placed = [], items = [], swayR = (st.sway || 0) * Math.PI / 180, rot0 = inst.pivot.rotation.y;
     function projAt(an, ry) { inst.pivot.rotation.y = ry; inst.pivot.updateMatrixWorld(true); var p = project(inst, an); inst.pivot.rotation.y = rot0; inst.pivot.updateMatrixWorld(true); return p; }
-    /* every tag's anchor dot (rest pose and both sway extremes): no leader may pass through another tag's dot */
+    /* every tag's anchor dot (rest pose and both sway extremes): no leader may pass within DOTM px of another tag's dot */
     var dots = defs.map(function (d) { var an = inst.def.anchors && inst.def.anchors[d.at]; if (!an) return []; var p = project(inst, an); return swayR ? [p, projAt(an, rot0 + swayR), projAt(an, rot0 - swayR)] : [p]; });
     defs.forEach(function (d, i) {
       var an = inst.def.anchors && inst.def.anchors[d.at], A = an ? project(inst, an) : null;
@@ -925,7 +926,7 @@
           }
           for (q = 0; q < dots.length && c < bestC; q++) {
             if (q === i) continue;
-            for (v = 0; v < As.length; v++) { var o = dots[q][v] || dots[q][0]; if (o && Math.hypot(o.x - As[v].x, o.y - As[v].y) > 9 && segBox(As[v], rectPoint(r, As[v]), { x: o.x - 6, y: o.y - 6, w: 12, h: 12 }, 0)) { c += 5000; break; } }
+            for (v = 0; v < As.length; v++) { var o = dots[q][v] || dots[q][0]; if (o && (Math.abs(o.x - As[v].x) > DOTM || Math.abs(o.y - As[v].y) > DOTM) && segBox(As[v], rectPoint(r, As[v]), { x: o.x - DOTM, y: o.y - DOTM, w: 2 * DOTM, h: 2 * DOTM }, 0)) { c += 5000; break; } }
           }
           if (c < bestC) { bestC = c; best = r; }
         }
@@ -933,6 +934,36 @@
       if (!best) best = { x: W - 36 - w, y: 200 + i * 60, w: w, h: h };
       placed.push({ r: best, A: A, As: As, E: rectPoint(best, A) });
       items.push({ d: d, el: els[i], w: w, h: h, tx: best.x, ty: best.y, ax: A.x, ay: A.y });
+    });
+    /* tags with the same `align` key share one top edge: try each member's placed top, keep the one that moves the
+     * boxes least while staying clear of the other boxes, the blocks, other leaders and other dots (else leave them) */
+    var groups = {};
+    items.forEach(function (it, i) { if (it.d.align) (groups[it.d.align] = groups[it.d.align] || []).push(i); });
+    Object.keys(groups).forEach(function (key) {
+      var mem = groups[key]; if (mem.length < 2) return;
+      var bestY = null, bestD = 1e12;
+      mem.forEach(function (m0) {
+        var y = items[m0].ty, d = 0, ok = true;
+        var R = items.map(function (it, i) { return mem.indexOf(i) >= 0 ? { x: it.tx, y: y, w: it.w, h: it.h } : placed[i].r; });
+        mem.forEach(function (i) {
+          var r = R[i]; d += Math.abs(items[i].ty - y);
+          if (r.y < 32 || r.y + r.h > H - 64) ok = false;
+          blocks.forEach(function (bk) { if (overlaps(r, bk, 0)) ok = false; });
+          R.forEach(function (o, j) {
+            if (j === i || !ok) return;
+            if (overlaps(r, o, 8)) ok = false;
+            placed[i].As.forEach(function (Av, v) {
+              if (segBox(Av, rectPoint(r, Av), o, 8) || segBox(placed[j].As[v] || placed[j].A, rectPoint(o, placed[j].As[v] || placed[j].A), r, 8)) ok = false;
+              var od = dots[j] && (dots[j][v] || dots[j][0]);
+              if (od && (Math.abs(od.x - Av.x) > DOTM || Math.abs(od.y - Av.y) > DOTM) && segBox(Av, rectPoint(r, Av), { x: od.x - DOTM, y: od.y - DOTM, w: 2 * DOTM, h: 2 * DOTM }, 0)) ok = false;
+            });
+            if (segHit(placed[i].A, rectPoint(r, placed[i].A), placed[j].A, rectPoint(o, placed[j].A))) ok = false;
+          });
+        });
+        if (ok && d < bestD) { bestD = d; bestY = y; }
+      });
+      if (bestY !== null) mem.forEach(function (i) { items[i].ty = bestY; placed[i].r = { x: items[i].tx, y: bestY, w: items[i].w, h: items[i].h }; });
+      else logError('tags with align "' + key + '" could not share a top edge');
     });
     items.forEach(function (it) { it.el.style.transform = 'translate(' + it.tx.toFixed(1) + 'px,' + it.ty.toFixed(1) + 'px)'; });
     return items;
@@ -1339,9 +1370,9 @@
             var a = { x: +ln.getAttribute('x1'), y: +ln.getAttribute('y1') }, b = { x: +ln.getAttribute('x2'), y: +ln.getAttribute('y2') };
             tagLayout.forEach(function (o, j) {
               if (j !== k && segBox(a, b, { x: o.tx, y: o.ty, w: o.w, h: o.h }, 0)) lbBad.push(s.n + ': "' + it.d.text + '" through "' + o.d.text + '"' + (pi ? (pi === 1 ? ' (sway +)' : ' (sway -)') : ''));
-              /* ...nor through another tag's anchor dot (dot radius about 4.5 px) */
+              /* ...nor within DOTM px of another tag's anchor dot (unless the two anchors themselves are that close) */
               var lo = lines[j], ox = lo ? +lo.getAttribute('x1') : NaN, oy = lo ? +lo.getAttribute('y1') : NaN;
-              if (j !== k && lo && Math.hypot(ox - a.x, oy - a.y) > 9 && segBox(a, b, { x: ox - 4.5, y: oy - 4.5, w: 9, h: 9 }, 0)) lbBad.push(s.n + ': "' + it.d.text + '" through the dot of "' + o.d.text + '"' + (pi ? (pi === 1 ? ' (sway +)' : ' (sway -)') : ''));
+              if (j !== k && lo && (Math.abs(ox - a.x) > DOTM || Math.abs(oy - a.y) > DOTM) && segBox(a, b, { x: ox - DOTM, y: oy - DOTM, w: 2 * DOTM, h: 2 * DOTM }, 0)) lbBad.push(s.n + ': "' + it.d.text + '" within ' + DOTM + ' px of the dot of "' + o.d.text + '"' + (pi ? (pi === 1 ? ' (sway +)' : ' (sway -)') : ''));
             });
           });
         });
@@ -1350,7 +1381,7 @@
     });
     step(function () {
       var uniq = lbBad.filter(function (x, q) { return lbBad.indexOf(x) === q; });
-      ok('no leader passes through another tag or its anchor dot on any slide (' + lbN + ' slides with tags, rest pose and both sway extremes)', !uniq.length && !lbSkip.length, (uniq.join('; ') + (lbSkip.length ? ' not laid out: ' + lbSkip.join(',') : '')).slice(0, 600));
+      ok('no leader passes through another tag or within ' + DOTM + ' px of its anchor dot on any slide (' + lbN + ' slides with tags, rest pose and both sway extremes)', !uniq.length && !lbSkip.length, (uniq.join('; ') + (lbSkip.length ? ' not laid out: ' + lbSkip.join(',') : '')).slice(0, 600));
       go(0, { force: true }); finish();
     });
     step(function () { console.info('[test] ' + log.join(' | ')); document.title = 'TEST ' + (log.join(' | ').indexOf('FAIL') < 0 && log.join('').indexOf('ERROR') < 0 ? 'ALL PASS' : 'SOME FAIL'); });

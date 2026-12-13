@@ -77,7 +77,8 @@ DECK.model('nerve-cuff-hand', function (K) {
   var stemC = K.curveOf([[0, cr * 0.8, 0], [0.03, cr + 0.15, 0.01], [0.1, cr + 0.33, 0.03], [0.18, cr + 0.42, 0.04]]);
   cherry.add(new T.Mesh(K.tube(stemC, 0.008, { seg: 30, radial: 6 }), K.mat('rubber', { color: '#6d6a3a' })));
   K.ink(cherry, { hull: 1.4, edges: false });
-  anchors.cherry = K.anchor(cherry, cr * 0.7, cr * 0.4, cr * 0.5, 'cherry');
+  /* cherry tag on the stem, force sensors on the index pad: the two leaders stay well apart */
+  var stP = stemC.getPoint(0.6); anchors.cherry = K.anchor(cherry, stP.x, stP.y, stP.z, 'cherry');
   anchors.sensors = K.anchor(h.tips.index, 0, 0, 0.03, 'sensors');
 
   /* ---------- wires: fingertip sensor -> stimulator -> through the skin -> cuff ---------- */

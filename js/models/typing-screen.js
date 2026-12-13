@@ -59,7 +59,7 @@ DECK.model('typing-screen', function (K) {
     link.add(K.inkLine(pts, { color: C.blue, px: 2.6, opacity: 1 }));
   });
   anchors.unit = K.anchor(bust, 0, 0, 0, 'unit'); anchors.unit.position.copy(unitP).addScaledVector(sUp, -2.3).addScaledVector(sn, 0.9);   /* lower edge of the unit, skin side */
-  anchors.receiver = K.anchor(rec, 0, 1.3, 0, 'receiver');
+  anchors.receiver = K.anchor(rec, -1.0, 1.3, 0, 'receiver');   /* off-centre, so its leader down to the tag keeps 16 px from the unit's dot */
   /* table, tablet on its stand, eye-tracker bar in front of the screen */
   var TY = -20;
   var table = new T.Mesh(K.roundBox(36, 2.2, 26, 0.7, 3), K.mat('shell', { color: '#ece8e1', roughness: 0.6 })); table.position.set(13, TY - 1.1, 0); root.add(table); K.ink(table, { hull: 1.4, edges: 40 });

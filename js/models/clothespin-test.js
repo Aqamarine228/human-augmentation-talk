@@ -137,12 +137,12 @@ DECK.model('clothespin-test', function (K) {
   /* ---------- standing result card: three labelled bars, 0.55 cm per second, shortest on top ---------- */
   var card = new T.Group(); card.position.set(-30, -2, 11); card.rotation.y = -0.3; root.add(card);
   var CW = 36, CH = 19.5;
-  var cfoot = new T.Mesh(K.roundBox(CW * 0.7, 1.0, 6, 0.3, 3), K.mat('polymer')); cfoot.position.set(0, 0.5, -1.2); card.add(cfoot);
+  var cfoot = new T.Mesh(K.roundBox(CW * 0.7, 1.0, 6, 0.3, 3), K.mat('shell', { color: '#dfe4eb' }));   /* light foot: it must not read as a fourth bar */ cfoot.position.set(0, 0.5, -1.2); card.add(cfoot);
   var face = new T.Group(); face.position.set(0, 1.0 + CH / 2, -0.6); face.rotation.x = -0.1; card.add(face);
   face.add(new T.Mesh(K.roundBox(CW, CH, 0.5, 0.45, 3), K.mat('shell', { color: '#fbfcfe' })));
   /* a label given as a list: the first wording that fits the card, else the last one (shrunk to fit as a last resort) */
   var ROWS = [[4, C.healthy, 'about 4 s', ['healthy adults (Kyberd 2018)', 'healthy adults, other study']], [28, C.muscle, '28 s', 'sensors in the muscle'], [40, C.blue, '40 s', ['sensors on the skin (2 patients)', 'skin sensors (2 patients)']]];
-  var M0 = 1.5, rowT = function (i) { return CH / 2 - 2.4 - i * 6.0; };
+  var M0 = 1.5, BAR = 2.3, rowT = function (i) { return CH / 2 - 2.4 - i * 6.4; };   /* each bar sits BAR below its own label, well away from the next row's label */
   var PX = 2048, PPC = PX / CW;
   var txt = textPlane(CW, CH, PX, Math.round(CH * PPC), function (c, w, hh) {
     ROWS.forEach(function (r, i) {
@@ -156,9 +156,9 @@ DECK.model('clothespin-test', function (K) {
     });
   });
   txt.position.z = 0.27; face.add(txt);
-  var zero = new T.Mesh(K.roundBox(0.14, CH - 5.0, 0.1, 0.04, 2), K.basic(C.dark)); zero.position.set(-CW / 2 + M0 - 0.25, -2.2, 0.3); zero.userData.noInk = true; face.add(zero);
+  var zTop = rowT(0) - BAR + 1.4, zBot = rowT(2) - BAR - 1.4, zero = new T.Mesh(K.roundBox(0.14, zTop - zBot, 0.1, 0.04, 2), K.basic(C.dark)); zero.position.set(-CW / 2 + M0 - 0.25, (zTop + zBot) / 2, 0.3); zero.userData.noInk = true; face.add(zero);
   ROWS.forEach(function (r, i) {
-    var len = r[0] * 0.55, y = rowT(i) - 2.85;
+    var len = r[0] * 0.55, y = rowT(i) - BAR;
     var bar = new T.Mesh(K.roundBox(len, 1.8, 0.4, 0.25, 3), K.accent(r[1], { emissiveIntensity: 0.2 })); bar.position.set(-CW / 2 + M0 + len / 2, y, 0.4); face.add(bar);
   });
   K.ink(card, { hull: 1.4, edges: 36 });

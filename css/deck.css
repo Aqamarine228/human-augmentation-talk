@@ -131,7 +131,7 @@ body.presenter #presenter { display: flex; flex-direction: column; height: 100vh
 .reflist h3 { font: 700 21px/1.25 var(--ft-title); letter-spacing: 0.02em; color: #04316A; margin: 0 0 4px; }
 .reflist ol { list-style: none; margin: 0; padding: 0; }
 .reflist li { font-size: 23px; line-height: 1.24; color: #1A1A1A; }
-.panel .reflist li { font-size: 23px; line-height: 1.24; margin: 0; padding-left: 0; }
+.panel .reflist li { font-size: 23px; line-height: 1.24; margin: 0; padding-left: 16px; text-indent: -16px; }   /* hanging indent: a wrapped entry's second line does not read as a new entry */
 .panel .reflist li::before { display: none; }
 
 /* step reveal: dots beside the page number */

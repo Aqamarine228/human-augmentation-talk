@@ -20,8 +20,8 @@
         { tags: ['arm'], focus: ['robot'], pulses: { out: ['arm', 1] } },
         { tags: ['sensors'], focus: ['hand', 'writeArrays'], pulses: ['back'] }] },
     19: { model: 'object-transfer-test', assemble: true, camera: { zoom: 1.02 }, tags: [
-      { at: 'slow', text: 'without touch: 20.9 s', sub: 'per object', color: C.grey, side: 'b' },
-      { at: 'fast', text: 'with touch: 10.2 s', sub: 'per object', color: C.brain, side: 'b' },
+      { at: 'slow', text: 'without touch: 20.9 s', sub: 'per object', color: C.grey, side: 'b', align: 'times' },
+      { at: 'fast', text: 'with touch: 10.2 s', sub: 'per object', color: C.brain, side: 'b', align: 'times' },
       { at: 'platform', text: 'raised platform', color: C.brain, side: 'r' },
       { at: 'objects', text: 'test object (one of eight)', color: C.brain, side: 'l' },
       { at: 'hand', text: 'robot hand', color: C.brain, side: 't' }] },
@@ -31,8 +31,8 @@
       { at: 'one', text: 'one electrode: faint', sub: 'hard to place', color: C.brain, side: 'l' },
       { at: 'block', text: '14 people, 17 years', sub: 'no brain infection, no lasting harm in year 1 (Rubin 2023)', color: C.brain, side: 'b' }] },
     21: { model: 'handwriting', assemble: true, pulses: ['trace'], camera: { zoom: 1.1 }, tags: [
-      { at: 'arrays', text: '2 needle arrays, hand area', color: C.brain, side: 't' },
-      { at: 'trace', text: 'each letter read from the brain', color: C.skin, side: 't' },
+      { at: 'arrays', text: '2 needle arrays, hand area', color: C.brain, side: 't', align: 'top21' },
+      { at: 'trace', text: 'each letter read from the brain', color: C.skin, side: 't', align: 'top21' },
       { at: 'hand', text: 'tries to write by hand', color: C.brain, side: 'b' },
       { at: 'screen', text: '90 characters a minute', sub: '94 % correct', color: C.brain, side: 'r' }] },
     22: { model: 'speech-arrays', pulses: ['words'], camera: { zoom: 0.95 }, tags: [

@@ -40,7 +40,7 @@ DECK.model('strip-system', function (K, opt) {
   for (i = 0; i < 4; i++) { var v = 0.22 + i * 0.2, p = sc.getPointAt(v), n = p.clone().sub(BC).normalize(); cm.push(K.matAt(p.clone().addScaledVector(n, STH / 2 + 0.01), K.quatTo(n))); }
   strip.add(K.instanced(new T.CylinderGeometry(0.4, 0.4, 0.06, 24), K.accent(C.vein, { emissiveIntensity: 0.3 }), cm));
   K.ink(strip, { hull: 1.3, edges: false });
-  anchors.strip = K.anchor(root, 0, 0, 0, 'strip'); anchors.strip.position.copy(sc.getPointAt(0.62));
+  anchors.strip = K.anchor(root, 0, 0, 0, 'strip'); anchors.strip.position.copy(sc.getPointAt(0.85));   /* lower end of the strip: the leader keeps clear of the hole's dot */
   /* wire: strip -> out through the hole -> under the skin behind the ear -> down the neck -> transmitter */
   var tPos = V(-6.2, -16.2, 5.2);
   var wpts = [sc.getPointAt(0.02), HC.clone().addScaledVector(n0, Rs - 0.3), HC.clone().addScaledVector(n0, Rs + 0.15).addScaledVector(e2, 0.6)];
