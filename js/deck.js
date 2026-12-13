@@ -890,7 +890,7 @@
     var placed = [], items = [], swayR = (st.sway || 0) * Math.PI / 180, rot0 = inst.pivot.rotation.y;
     function projAt(an, ry) { inst.pivot.rotation.y = ry; inst.pivot.updateMatrixWorld(true); var p = project(inst, an); inst.pivot.rotation.y = rot0; inst.pivot.updateMatrixWorld(true); return p; }
     /* every tag's anchor dot (rest pose and both sway extremes): no leader may pass within DOTM px of another tag's dot */
-    var dots = defs.map(function (d) { var an = inst.def.anchors && inst.def.anchors[d.at]; if (!an) return []; var p = project(inst, an); return swayR ? [p, projAt(an, rot0 + swayR), projAt(an, rot0 - swayR)] : [p]; });
+    var dots = defs.map(function (d) { var an = inst.def.anchors && inst.def.anchors[d.at]; if (!an || d.free) return [];   /* a free tag draws no dot */ var p = project(inst, an); return swayR ? [p, projAt(an, rot0 + swayR), projAt(an, rot0 - swayR)] : [p]; });
     defs.forEach(function (d, i) {
       var an = inst.def.anchors && inst.def.anchors[d.at], A = an ? project(inst, an) : null;
       /* the live deck sways the model by +-sway degrees, so the leader moves: it must stay clear of the other boxes at both extremes */
@@ -899,6 +899,8 @@
       var w = els[i].offsetWidth || 220, h = els[i].offsetHeight || 46;
       if (!A) { var bx = mk.box || { x0: 1100, x1: 1600, y0: 300, y1: 800 }; A = { x: (bx.x0 + bx.x1) / 2, y: (bx.y0 + bx.y1) / 2 }; }
       if (!As) As = [A];
+      /* free: true draws the tag without leader and dot; its anchor only steers where it goes, and no leader rule applies to it */
+      var free = !!d.free, ownAs = free ? [] : As;
       var best = null, bestC = 1e12;
       for (var pass = 0; pass < 2 && !best; pass++) {
         for (var ty = 32; ty + h <= H - 64; ty += 8) for (var tx = 830; tx + w <= W - 36; tx += 10) {   // (a clear margin to the frame's top and right edge)
@@ -915,24 +917,24 @@
           var c = L + sidePen + (L < 36 ? (36 - L) * 4 : 0) + (pass ? rectBusy(r) * 40 : 0);
           if (c >= bestC) continue;
           var n = Math.max(1, Math.round(L / 6)), inside = 0, seen = false;
-          for (var sI = 1; sI < n; sI++) { var u = sI / n, px = A.x + (E.x - A.x) * u, py = A.y + (E.y - A.y) * u; if (inModel(px, py)) { inside++; if (seen) inside += 2; } else seen = true; }
+          for (var sI = 1; sI < n && !free; sI++) { var u = sI / n, px = A.x + (E.x - A.x) * u, py = A.y + (E.y - A.y) * u; if (inModel(px, py)) { inside++; if (seen) inside += 2; } else seen = true; }
           c += inside * 6 * 3;
           for (q = 0; q < placed.length && c < bestC; q++) {
-            if (segHit(A, E, placed[q].A, placed[q].E)) c += 2000;
+            if (!free && !placed[q].free && segHit(A, E, placed[q].A, placed[q].E)) c += 2000;
             var pq = placed[q], hit = false;   // no leader through another tag: this leader through a placed box, or a placed leader through this box
-            for (var v = 0; v < As.length && !hit; v++) hit = segBox(As[v], rectPoint(r, As[v]), pq.r, 8);
+            for (var v = 0; v < ownAs.length && !hit; v++) hit = segBox(ownAs[v], rectPoint(r, ownAs[v]), pq.r, 8);
             for (v = 0; v < pq.As.length && !hit; v++) hit = segBox(pq.As[v], rectPoint(pq.r, pq.As[v]), r, 8);
             if (hit) c += 5000;
           }
           for (q = 0; q < dots.length && c < bestC; q++) {
             if (q === i) continue;
-            for (v = 0; v < As.length; v++) { var o = dots[q][v] || dots[q][0]; if (o && (Math.abs(o.x - As[v].x) > DOTM || Math.abs(o.y - As[v].y) > DOTM) && segBox(As[v], rectPoint(r, As[v]), { x: o.x - DOTM, y: o.y - DOTM, w: 2 * DOTM, h: 2 * DOTM }, 0)) { c += 5000; break; } }
+            for (v = 0; v < ownAs.length; v++) { var o = dots[q][v] || dots[q][0]; if (o && (Math.abs(o.x - ownAs[v].x) > DOTM || Math.abs(o.y - ownAs[v].y) > DOTM) && segBox(ownAs[v], rectPoint(r, ownAs[v]), { x: o.x - DOTM, y: o.y - DOTM, w: 2 * DOTM, h: 2 * DOTM }, 0)) { c += 5000; break; } }
           }
           if (c < bestC) { bestC = c; best = r; }
         }
       }
       if (!best) best = { x: W - 36 - w, y: 200 + i * 60, w: w, h: h };
-      placed.push({ r: best, A: A, As: As, E: rectPoint(best, A) });
+      placed.push({ r: best, A: A, As: ownAs, E: rectPoint(best, A), free: free });
       items.push({ d: d, el: els[i], w: w, h: h, tx: best.x, ty: best.y, ax: A.x, ay: A.y });
     });
     /* tags with the same `align` key share one top edge: try each member's placed top, keep the one that moves the
@@ -953,11 +955,12 @@
             if (j === i || !ok) return;
             if (overlaps(r, o, 8)) ok = false;
             placed[i].As.forEach(function (Av, v) {
-              if (segBox(Av, rectPoint(r, Av), o, 8) || segBox(placed[j].As[v] || placed[j].A, rectPoint(o, placed[j].As[v] || placed[j].A), r, 8)) ok = false;
+              if (segBox(Av, rectPoint(r, Av), o, 8)) ok = false;
               var od = dots[j] && (dots[j][v] || dots[j][0]);
               if (od && (Math.abs(od.x - Av.x) > DOTM || Math.abs(od.y - Av.y) > DOTM) && segBox(Av, rectPoint(r, Av), { x: od.x - DOTM, y: od.y - DOTM, w: 2 * DOTM, h: 2 * DOTM }, 0)) ok = false;
             });
-            if (segHit(placed[i].A, rectPoint(r, placed[i].A), placed[j].A, rectPoint(o, placed[j].A))) ok = false;
+            placed[j].As.forEach(function (Aj) { if (segBox(Aj, rectPoint(o, Aj), r, 8)) ok = false; });
+            if (!placed[i].free && !placed[j].free && segHit(placed[i].A, rectPoint(r, placed[i].A), placed[j].A, rectPoint(o, placed[j].A))) ok = false;
           });
         });
         if (ok && d < bestD) { bestD = d; bestY = y; }
@@ -989,6 +992,7 @@
     tagLayout.forEach(function (it, k) {
       var a = st.inst.def.anchors && st.inst.def.anchors[it.d.at], p = a ? project(st.inst, a) : { x: it.ax, y: it.ay };
       var e = rectPoint({ x: it.tx, y: it.ty, w: it.w, h: it.h }, p);
+      if (it.d.free) { lines += '<g class="free" style="display:none"><line x1="' + p.x.toFixed(1) + '" y1="' + p.y.toFixed(1) + '" x2="' + p.x.toFixed(1) + '" y2="' + p.y.toFixed(1) + '"/></g>'; return; }   // placeholder keeps line k = tag k
       lines += '<g opacity="' + (tagA[k] === undefined ? 1 : tagA[k]).toFixed(3) + '"><line x1="' + p.x.toFixed(1) + '" y1="' + p.y.toFixed(1) + '" x2="' + e.x.toFixed(1) + '" y2="' + e.y.toFixed(1) + '"/><circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="5.5"/></g>';
     });
     svg.innerHTML = lines;
@@ -1366,13 +1370,13 @@
           if (!tagLayout) { lbSkip.push(s.n); return; }
           var lines = labelsEl.querySelectorAll('svg line');
           tagLayout.forEach(function (it, k) {
-            var ln = lines[k]; if (!ln) return;
+            var ln = lines[k]; if (!ln || it.d.free) return;   // a free tag has no leader
             var a = { x: +ln.getAttribute('x1'), y: +ln.getAttribute('y1') }, b = { x: +ln.getAttribute('x2'), y: +ln.getAttribute('y2') };
             tagLayout.forEach(function (o, j) {
               if (j !== k && segBox(a, b, { x: o.tx, y: o.ty, w: o.w, h: o.h }, 0)) lbBad.push(s.n + ': "' + it.d.text + '" through "' + o.d.text + '"' + (pi ? (pi === 1 ? ' (sway +)' : ' (sway -)') : ''));
               /* ...nor within DOTM px of another tag's anchor dot (unless the two anchors themselves are that close) */
               var lo = lines[j], ox = lo ? +lo.getAttribute('x1') : NaN, oy = lo ? +lo.getAttribute('y1') : NaN;
-              if (j !== k && lo && (Math.abs(ox - a.x) > DOTM || Math.abs(oy - a.y) > DOTM) && segBox(a, b, { x: ox - DOTM, y: oy - DOTM, w: 2 * DOTM, h: 2 * DOTM }, 0)) lbBad.push(s.n + ': "' + it.d.text + '" within ' + DOTM + ' px of the dot of "' + o.d.text + '"' + (pi ? (pi === 1 ? ' (sway +)' : ' (sway -)') : ''));
+              if (j !== k && lo && !o.d.free && (Math.abs(ox - a.x) > DOTM || Math.abs(oy - a.y) > DOTM) && segBox(a, b, { x: ox - DOTM, y: oy - DOTM, w: 2 * DOTM, h: 2 * DOTM }, 0)) lbBad.push(s.n + ': "' + it.d.text + '" within ' + DOTM + ' px of the dot of "' + o.d.text + '"' + (pi ? (pi === 1 ? ' (sway +)' : ' (sway -)') : ''));
             });
           });
         });

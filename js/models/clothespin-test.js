@@ -135,8 +135,8 @@ DECK.model('clothespin-test', function (K) {
   K.ink(watch, { hull: 1.5, edges: 36 });
 
   /* ---------- standing result card: three labelled bars, 0.55 cm per second, shortest on top ---------- */
-  var card = new T.Group(); card.position.set(-30, -2, 11); card.rotation.y = -0.3; root.add(card);
-  var CW = 36, CH = 19.5;
+  var card = new T.Group(); card.position.set(-44, -2, 11); card.rotation.y = -0.3;   /* left of the high bar's foot, so the card hides no part of the stand */ root.add(card);
+  var CW = 40, CH = 19.5;   /* wide enough for 'healthy adults (Kyberd 2018)' with a clear right margin */
   var cfoot = new T.Mesh(K.roundBox(CW * 0.7, 1.0, 6, 0.3, 3), K.mat('shell', { color: '#dfe4eb' }));   /* light foot: it must not read as a fourth bar */ cfoot.position.set(0, 0.5, -1.2); card.add(cfoot);
   var face = new T.Group(); face.position.set(0, 1.0 + CH / 2, -0.6); face.rotation.x = -0.1; card.add(face);
   face.add(new T.Mesh(K.roundBox(CW, CH, 0.5, 0.45, 3), K.mat('shell', { color: '#fbfcfe' })));
@@ -148,7 +148,7 @@ DECK.model('clothespin-test', function (K) {
     ROWS.forEach(function (r, i) {
       var y = (CH / 2 - rowT(i)) * PPC, x = M0 * PPC;
       c.textBaseline = 'middle'; c.font = '700 ' + Math.round(2.45 * PPC) + 'px "PT Sans", Arial, sans-serif'; c.fillStyle = r[1]; c.fillText(r[2], x, y);
-      var w1 = c.measureText(r[2] + ' ').width, fs = 2.2 * PPC, room = (CW - M0 - 0.8) * PPC - w1, labs = [].concat(r[3]), lab = labs[labs.length - 1];
+      var w1 = c.measureText(r[2] + ' ').width, fs = 2.0 * PPC, room = (CW - M0 - 1.4) * PPC - w1, labs = [].concat(r[3]), lab = labs[labs.length - 1];
       c.font = '500 ' + Math.round(fs) + 'px "PT Sans", Arial, sans-serif'; c.fillStyle = '#2a3346';
       for (var q = 0; q < labs.length; q++) if (c.measureText('   ' + labs[q]).width <= room) { lab = labs[q]; break; }
       var lw = c.measureText('   ' + lab).width; if (lw > room) c.font = '500 ' + Math.floor(fs * room / lw) + 'px "PT Sans", Arial, sans-serif';

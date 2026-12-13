@@ -76,8 +76,8 @@ DECK.model('typing-screen', function (K) {
   var cv = document.createElement('canvas'); cv.width = 1500; cv.height = 1000; var g = cv.getContext('2d');
   g.fillStyle = '#f8fafd'; g.fillRect(0, 0, 1500, 1000);
   g.fillStyle = '#ffffff'; g.strokeStyle = '#a0b1c6'; g.lineWidth = 4; g.fillRect(50, 50, 1400, 180); g.strokeRect(50, 50, 1400, 180);
-  g.fillStyle = '#041E42'; g.font = '600 100px "PT Sans", Arial, sans-serif'; g.fillText('PLEASE COME T', 90, 175);
-  var tw = g.measureText('PLEASE COME T').width; g.fillRect(100 + tw, 82, 9, 120);
+  g.fillStyle = '#041E42'; g.font = '600 100px "PT Sans", Arial, sans-serif'; g.fillText('Please come t', 90, 175);
+  var tw = g.measureText('Please come t').width; g.fillRect(100 + tw, 82, 9, 120);
   var rows = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'], KW = 132, KH = 160, keyPos = {};
   rows.forEach(function (r, ri) {
     var x0 = 750 - r.length * KW / 2;
@@ -90,7 +90,9 @@ DECK.model('typing-screen', function (K) {
   });
   g.fillStyle = '#e6ebf3'; g.fillRect(400, 280 + 3 * (KH + 16), 700, 150);
   var kp = keyPos.O; g.fillStyle = '#041E42'; g.strokeStyle = '#ffffff'; g.lineWidth = 6;
-  g.beginPath(); g.moveTo(kp[0] + 10, kp[1] + 10); g.lineTo(kp[0] + 10, kp[1] + 100); g.lineTo(kp[0] + 34, kp[1] + 78); g.lineTo(kp[0] + 52, kp[1] + 116); g.lineTo(kp[0] + 66, kp[1] + 110); g.lineTo(kp[0] + 48, kp[1] + 72); g.lineTo(kp[0] + 80, kp[1] + 72); g.closePath(); g.stroke(); g.fill();
+  /* the pointer's tip rests on the lit key's lower right corner, so the letter O stays fully readable; drawn at 0.7 so its tail ends above the letter of the key below */
+  var ptX = kp[0] + 54, ptY = kp[1] + 76, ptS = 0.7, pt = function (x, y) { return [ptX + (x - 10) * ptS, ptY + (y - 10) * ptS]; };
+  g.beginPath(); [[10, 10], [10, 100], [34, 78], [52, 116], [66, 110], [48, 72], [80, 72]].forEach(function (p, q) { var v = pt(p[0], p[1]); if (q) g.lineTo(v[0], v[1]); else g.moveTo(v[0], v[1]); }); g.closePath(); g.lineWidth = 5; g.stroke(); g.fill();
   var tex = new T.CanvasTexture(cv); if ('colorSpace' in tex) tex.colorSpace = 'srgb'; else tex.encoding = T.sRGBEncoding; tex.anisotropy = 8;
   var scrG = new T.Group(); scrG.position.set(0, SY, 0); scrG.rotation.x = tilt; tabG.add(scrG);
   var screen = new T.Mesh(new T.PlaneGeometry(SW, SH), new T.MeshBasicMaterial({ map: tex, toneMapped: false, transparent: true })); screen.position.z = 0.67; screen.userData.noInk = true; scrG.add(screen);
@@ -125,7 +127,7 @@ DECK.model('typing-screen', function (K) {
   var cables = new T.Group(); root.add(cables); cables.add(cable, cable2); K.ink(cables, { hull: 1.2, edges: false });
   /* click: unit -> (wireless) -> receiver -> cable -> control box -> cable -> tablet -> key */
   var clickC = K.curveOf([bust.localToWorld(unitP.clone()), bust.localToWorld(recP.clone().addScaledVector(sn, 0.65))].concat(cableC.getSpacedPoints(24).slice(1),
-    [box.localToWorld(V(0, 1.3, 0))], cable2C.getSpacedPoints(14), [scrG.localToWorld(onScreen(200, 800)), scrG.localToWorld(keyL.clone())]));
+    [box.localToWorld(V(0, 1.3, 0))], cable2C.getSpacedPoints(14), [40, 520, 255].map(function (py, q) { return scrG.localToWorld(onScreen(40, py)); }), [scrG.localToWorld(onScreen(600, 255)), scrG.localToWorld(onScreen(kp[0], 255)), scrG.localToWorld(keyL.clone())]));   /* on the screen the click runs up the left margin and along the gap above the key rows, then down onto the lit key: no letter is ever covered */
   var click = K.pulses(clickC, { color: C.blue, count: 4, size: 0.65, speed: 30 }); root.add(click.group);
   anchors.box = K.anchor(box, 0, 2.7, 0, 'box');
   return { group: root, anchors: anchors, parts: { gaze: gaze }, pulses: { click: click }, view: { az: 6, el: 12, zoom: 1, target: [0, 0, 0] } };

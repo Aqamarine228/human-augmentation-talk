@@ -41,7 +41,7 @@
       { at: 'arm', text: 'robot arm', color: C.brain, side: 't' },
       { at: 'sensors', text: 'torque sensors in the fingers', color: C.brain, side: 'b' }] },
     24: { model: 'nervous-system', pulses: ['main'], camera: { zoom: 0.86 }, tags: [
-      { at: 'skin', text: 'on the skin', sub: 'signal: blurred', color: C.skin, side: 'r' },
+      { at: 'skin', text: 'on the skin', sub: 'gives: a blurred signal', color: C.skin, side: 'r' },
       { at: 'muscle', text: 'in a muscle', sub: 'gives: 3 joints of an arm', color: C.muscle, side: 'l' },
       { at: 'vein', text: 'in a brain vein', sub: 'gives: a click', color: C.vein, side: 'r' },
       { at: 'surface', text: 'on the brain', sub: 'gives: a click, for 7 years', color: C.surface, side: 'l' },

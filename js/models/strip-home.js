@@ -29,7 +29,7 @@ DECK.model('strip-home', function (K) {
   var cv = document.createElement('canvas'); cv.width = 1200; cv.height = 820; var g = cv.getContext('2d');
   g.fillStyle = '#f8fafd'; g.fillRect(0, 0, 1200, 820);
   var L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ_.?!', r, c;
-  g.fillStyle = '#041E42'; g.font = '600 80px "PT Sans", Arial, sans-serif'; g.fillText('CALL', 60, 100); g.fillRect(60 + g.measureText('CALL').width + 10, 34, 8, 86);
+  g.fillStyle = '#041E42'; g.font = '600 80px "PT Sans", Arial, sans-serif'; g.fillText('Call', 60, 100); g.fillRect(60 + g.measureText('Call').width + 10, 34, 8, 86);
   for (r = 0; r < 5; r++) for (c = 0; c < 6; c++) {
     var x = 60 + c * 182, y = 150 + r * 132, hot = r === 3 && c === 4, rowOn = r === 3;
     g.fillStyle = hot ? '#2B4C9F' : (rowOn ? '#cdd8f0' : '#e6ebf3'); g.fillRect(x, y, 168, 120);

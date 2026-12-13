@@ -16,10 +16,10 @@
       { at: 'vein', text: 'in a brain vein', sub: 'gives: a click', color: C.vein, side: 't' },
       { at: 'inside', text: 'in the brain', sub: 'gives: an arm with touch, writing, speech', color: C.brain, side: 'r' },
       { at: 'muscle', text: 'in a muscle', sub: 'gives: 3 joints of an arm', color: C.muscle, side: 't' },
-      { at: 'skin', text: 'on the skin', sub: 'signal: blurred', color: C.skin, side: 'r' }] },
+      { at: 'skin', text: 'on the skin', sub: 'gives: a blurred signal', color: C.skin, side: 'r' }] },
     3: { model: 'unused-prosthesis', camera: { zoom: 1 }, tags: [
-      { at: 'opening', text: '57.7 million', sub: 'people with a major limb amputation after an injury', side: 't' },
-      { at: 'forearm', text: '9 % and 44 %', sub: 'stop using their arm prosthesis (two surveys)', color: C.muscle, side: 't' },
+      { at: 'opening', text: '57.7 million', sub: 'people with a major limb amputation after an injury', side: 't', free: true },
+      { at: 'forearm', text: '9 % and 44 %', sub: 'stop using their arm prosthesis (two surveys)', color: C.muscle, side: 't', free: true },
       { at: 'hand', text: 'too little function', side: 'r' },
       { at: 'socket', text: 'poor comfort', side: 'l' },
       { at: 'battery', text: 'too much weight', side: 'b' }] },
