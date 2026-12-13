@@ -3,7 +3,7 @@
  * with two electrodes and the battery, the forearm shell, the steel wrist unit and a mechanical hand (carbon fingers,
  * titanium joint caps, screwed cover plate), the cable coiled beside it on the foam.
  * Units: 1 = 1 cm, life size (arm about 56 cm). Axes: +y up, +x along the arm (hand at +x).
- * Anchors: hand, socket, battery, forearm, case.
+ * Anchors: hand, socket, battery, forearm, case, opening (centre of the empty socket mouth, where the arm would go).
  */
 DECK.model('unused-prosthesis', function (K) {
   var T = K.T, V = K.V, C = K.C;
@@ -64,8 +64,9 @@ DECK.model('unused-prosthesis', function (K) {
   var cable = new T.Mesh(K.tube(K.curveOf(cp), 0.32, { seg: 260, radial: 8 }), K.mat('rubber', { color: '#222833' })); arm.add(cable);
   K.ink(cable, { hull: 1.0, edges: false });
   anchors.hand = K.anchor(hand, 13, 1.0, 0, 'hand');
-  anchors.socket = K.anchor(arm, -29.6, 3.5, 4.6, 'socket');
+  anchors.socket = K.anchor(arm, -25.5, -1.2, 5.75, 'socket');   // on the socket shell, clear of the mouth (anchor 'opening')
   anchors.battery = K.anchor(bat, 0, 1.3, 0, 'battery');
   anchors.forearm = K.anchor(arm, -3, 4.1, 0, 'forearm');
+  anchors.opening = K.anchor(arm, -30.2, 0.6, 0, 'opening');
   return { group: root, anchors: anchors, view: { az: 10, el: 38, zoom: 1, target: [0, 0, 0] } };
 });

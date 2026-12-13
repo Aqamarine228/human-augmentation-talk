@@ -41,10 +41,18 @@
       .replace(/(^|[\s(])([A-Za-z]) (?=\S)/g, '$1$2\u00a0');                                 // a one-letter word never ends a line: "A healthy"
     return esc(t).replace(/\b([A-Za-z]{1,2}-[A-Za-z]+|\d+-[A-Za-z]+)\b/g, '<span class="nb">$1</span>');   // "E-mail", "100-needle" never break at the hyphen
   }
-  function subNb(t) {   // subtitle: the year and a "(place)" after it stay with the last word of the journal: never a lone "(UC Davis)"
-    return escNb(String(t).replace(/(\S+), (\d{4})( \(([^)]*)\))?\s*$/, function (m, w, y, p, inner) {
-      return w + ',\u00a0' + y + (p ? '\u00a0(' + inner.replace(/ /g, '\u00a0') + ')' : '');
+  function subNb(t) {   // subtitle "Authors, Journal, year (place)": the year and "(place)" stay with the journal (the whole name when
+    // short, "Nature Medicine, 2026 (UC Davis)", else its last word), never a lone "(UC Davis)" or year on a line
+    return escNb(String(t).replace(/(^|, )([^,]+), (\d{4})( \([^)]*\))?\s*$/, function (m, pre, jn, y, p) {
+      var tail = ', ' + y + (p || ''), nb = function (x) { return x.replace(/ /g, '\u00a0'); };
+      if ((jn + tail).length <= 34) return pre + nb(jn + tail);
+      var k = jn.lastIndexOf(' ');
+      return pre + jn.slice(0, k + 1) + nb(jn.slice(k + 1) + tail);
     }));
+  }
+  function quietNb(t) {   // seminar line: short comma parts ("FAU Erlangen-Nürnberg", "winter term 2026/27") never break inside
+    var parts = String(t).split(', ').map(function (p) { return p.length <= 26 ? p.replace(/ /g, '\u00a0') : p; });
+    return escNb(parts.join(', ')).replace(/([A-Za-z\u00c0-\u017f]+-[A-Za-z\u00c0-\u017f]+)/g, '<span class="nb">$1</span>');
   }
   function splitQuiet(s) {   // a seminar line (in the subtitle after a full stop, or as a bullet starting with "Seminar") is shown apart, small
     var sub = s.sub || '', pts = (s.points || []).slice(), quiet = '', m = /^(.*?[.!?])\s+(Seminar\b.*)$/.exec(sub);
@@ -602,7 +610,7 @@
   function buildSlide() {
     var s = SLIDES[cur], sc = sceneOf(s), col = slideCol(s), q = splitQuiet(s);
     panelEl.innerHTML = (s.backup ? '<p class="backup">backup</p>' : '') + '<div class="bar" style="background:' + col + '">' + placeMarkup(s, sc, 'where') + '</div>' +
-      '<h1>' + escNb(s.title) + '</h1>' + (q.sub ? '<p class="sub">' + subNb(q.sub) + '</p>' : '') + (q.quiet ? '<p class="quiet">' + escNb(q.quiet) + '</p>' : '') +
+      '<h1>' + escNb(s.title) + '</h1>' + (q.sub ? '<p class="sub">' + subNb(q.sub) + '</p>' : '') + (q.quiet ? '<p class="quiet">' + quietNb(q.quiet) + '</p>' : '') +
       (s.reflist && s.reflist.length ? refMarkup(s.reflist) : '<ul>' + q.points.map(function (p) { return '<li>' + escNb(p) + '</li>'; }).join('') + '</ul>');
     panelEl.classList.toggle('title-slide', !!sc.titleSlide);
     panelEl.classList.toggle('refs-slide', !!(s.reflist && s.reflist.length));
@@ -890,7 +898,7 @@
       if (!As) As = [A];
       var best = null, bestC = 1e12;
       for (var pass = 0; pass < 2 && !best; pass++) {
-        for (var ty = 24; ty + h <= H - 64; ty += 8) for (var tx = 830; tx + w <= W - 14; tx += 10) {
+        for (var ty = 32; ty + h <= H - 64; ty += 8) for (var tx = 830; tx + w <= W - 36; tx += 10) {   // (a clear margin to the frame's top and right edge)
           var r = { x: tx, y: ty, w: w, h: h }, E = rectPoint(r, A), L = Math.hypot(E.x - A.x, E.y - A.y);
           if (L >= bestC) continue;
           if (pass === 0 && rectBusy(r)) continue;
@@ -916,7 +924,7 @@
           if (c < bestC) { bestC = c; best = r; }
         }
       }
-      if (!best) best = { x: W - 14 - w, y: 200 + i * 60, w: w, h: h };
+      if (!best) best = { x: W - 36 - w, y: 200 + i * 60, w: w, h: h };
       placed.push({ r: best, A: A, As: As, E: rectPoint(best, A) });
       items.push({ d: d, el: els[i], w: w, h: h, tx: best.x, ty: best.y, ax: A.x, ay: A.y });
     });

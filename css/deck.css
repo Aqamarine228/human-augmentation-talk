@@ -124,14 +124,14 @@ body.presenter #presenter { display: flex; flex-direction: column; height: 100vh
 .panel.title-slide .quiet { margin: -28px 0 44px; }
 
 /* reference list (References slide): two columns in the text panel */
-.panel.refs-slide { width: 700px; }
+.panel.refs-slide { width: 720px; }
 .panel.refs-slide .sub { margin-bottom: 18px; }
 .reflist { columns: 2; column-gap: 34px; }
 .reflist section { break-inside: avoid; margin: 0 0 14px; }
-.reflist h3 { font: 700 19px/1.25 var(--ft-title); letter-spacing: 0.02em; color: #04316A; margin: 0 0 4px; }
+.reflist h3 { font: 700 21px/1.25 var(--ft-title); letter-spacing: 0.02em; color: #04316A; margin: 0 0 4px; }
 .reflist ol { list-style: none; margin: 0; padding: 0; }
-.reflist li { font-size: 21px; line-height: 1.28; color: #1A1A1A; }
-.panel .reflist li { font-size: 21px; line-height: 1.26; margin: 0; padding-left: 0; }
+.reflist li { font-size: 23px; line-height: 1.24; color: #1A1A1A; }
+.panel .reflist li { font-size: 23px; line-height: 1.24; margin: 0; padding-left: 0; }
 .panel .reflist li::before { display: none; }
 
 /* step reveal: dots beside the page number */

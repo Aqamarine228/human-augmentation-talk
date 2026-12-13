@@ -35,14 +35,14 @@
       { at: 'trace', text: 'each letter read from the brain', color: C.skin, side: 't' },
       { at: 'hand', text: 'tries to write; the hand hardly moves', color: C.brain, side: 'b' },
       { at: 'screen', text: '90 characters a minute', sub: '94 % correct', color: C.brain, side: 'r' }] },
-    22: { model: 'speech-arrays', pulses: ['words'], camera: { zoom: 1.15 }, tags: [
-      { at: 'arrays', text: '4 needle arrays, 256 electrodes', sub: 'area that controls speaking', color: C.brain, side: 'l' },
-      { at: 'mouth', text: 'tries to speak', color: C.brain, side: 'b' },
-      { at: 'screen', text: 'at home, nearly 2 years', sub: 'about 2 million words, 56 a minute on average', color: C.brain, side: 'r' }] },
+    22: { model: 'speech-arrays', pulses: ['words'], camera: { zoom: 0.95 }, tags: [
+      { at: 'arrays', text: '4 needle arrays, 256 electrodes', sub: 'area that controls speaking', color: C.brain, side: 't' },
+      { at: 'screen', text: 'at home, nearly 2 years', sub: 'about 2 million words, 56 a minute on average', color: C.brain, side: 't' },
+      { at: 'mouth', text: 'tries to speak', color: C.brain, side: 'b' }] },
     23: { model: 'thread-implant', assemble: true, camera: { zoom: 1.25 }, tags: [
-      { at: 'implant', text: 'implant in the skull', sub: 'no peer-reviewed human results found', color: C.brain, side: 't' },
-      { at: 'robot', text: 'placed by a robot, thread by thread', color: C.brain, side: 'r' },
       { at: 'threads', text: 'thin flexible threads', sub: 'up to 3,072 electrodes on 96 threads, rats only (2019)', color: C.brain, side: 'b' },
+      { at: 'implant', text: 'implant in the skull', sub: 'no peer-reviewed human results found', color: C.brain, side: 't' },
+      { at: 'robot', text: 'placed by a robot, thread by thread', color: C.brain, side: 't' },
       { at: 'array', text: 'needle array: 100 stiff needles', color: C.brain, side: 'r' }] }
   });
 })();

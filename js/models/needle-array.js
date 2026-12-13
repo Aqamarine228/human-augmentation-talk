@@ -293,12 +293,13 @@ DECK.model('needle-array', function (K) {
   K.ink(bundle, { hull: 1.1, edges: false });
   var pulse = K.pulses(path, { color: C.blue, count: 4, size: 0.26, speed: 4 }); root.add(pulse.group);
 
-  /* 1-cent coin for size, behind on the right, matte */
+  /* 1-cent coin for size, behind on the right: copper-plated steel, a darker rim and numeral so it reads on the light page */
   var coin = new T.Group(); coin.position.set(X1 - 1.5, -5, -15.5); root.add(coin);
-  var cr = 8.125, ct = 1.67, cm = K.glass('#e9e4dc', { opacity: 0.18, rim: 1.2 });
+  var cr = 8.125, ct = 1.67, cm = K.mat('copper', { color: '#7f4424', metalness: 0.2, roughness: 0.7, envMapIntensity: 0.3 }), cd = K.mat('copper', { color: '#5e2f17', metalness: 0.25, roughness: 0.6, envMapIntensity: 0.3 });
   coin.add(new T.Mesh(K.lathe([[0.0001, 0], [cr - 0.2, 0], [cr, 0.2], [cr, ct - 0.2], [cr - 0.2, ct], [cr - 0.9, ct], [cr - 1.05, ct - 0.15], [0.0001, ct - 0.15]], 72), cm));
-  var one = new T.Mesh(K.roundBox(1.0, 0.16, 4.4, 0.1, 2), cm); one.position.set(-1.0, ct - 0.08, 0.5); coin.add(one);
-  coin.children.forEach(function (m) { m.renderOrder = 10; }); K.ink(coin, { hull: 1.0, edges: 40, opacity: 0.45 });
+  var rim = new T.Mesh(new T.TorusGeometry(cr - 0.5, 0.42, 10, 96), cd); rim.rotation.x = Math.PI / 2; rim.position.y = ct - 0.12; coin.add(rim);
+  var one = new T.Mesh(K.roundBox(1.0, 0.16, 4.4, 0.1, 2), cd); one.position.set(-1.0, ct - 0.08, 0.5); coin.add(one);
+  K.ink(coin, { hull: 1.0, edges: 40 });
   anchors.coin = K.anchor(coin, cr * 0.9, ct, 0, 'coin');
 
   var ez = H.ez;

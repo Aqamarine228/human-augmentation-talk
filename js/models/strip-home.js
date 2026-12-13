@@ -3,6 +3,7 @@
  * only, no values). Supporting parts behind the bars: the glass bust with strip, wire, chest transmitter and antenna
  * (built by the strip-system model) at the back left, the tablet with the letter grid (call screen) on a stand at the
  * back right, a cable from the antenna to the tablet. Year numbers 1-7 printed on the front face of the base.
+ * A small label above the first bars says what they mean: "use per year", "schematic".
  * Units: 1 = 1 cm (bars are chart bars, not objects). Anchors: implant, tablet, years, year6. Pulses: signal.
  */
 DECK.model('strip-home', function (K) {
@@ -64,6 +65,15 @@ DECK.model('strip-home', function (K) {
   lg.textAlign = 'right'; lg.font = '600 ' + Math.round(lc.height * 0.6) + 'px "PT Sans", Arial, sans-serif'; lg.fillText('year', (1.4 * DX - 0.45 * DX) * px, lc.height * 0.56);
   var lab = new T.Mesh(new T.PlaneGeometry(8.4 * DX, NH), new T.MeshBasicMaterial({ map: canvasTex(lc), transparent: true, toneMapped: false }));
   lab.position.set(X0 - 1.4 * DX + 4.2 * DX, Y0 - BH / 2, FZ + 0.08); lab.userData.noInk = true; root.add(lab);
+
+  /* what the bars mean: a small label above the first bars, upright at the bars' front. The heights are the shape of the
+   * paper's curve only (no values are drawn), so the label says "schematic" */
+  var ac = document.createElement('canvas'); ac.width = 1400; ac.height = 330; var ag = ac.getContext('2d');
+  ag.textBaseline = 'alphabetic'; ag.fillStyle = '#041E42'; ag.font = '700 150px "PT Sans", Arial, sans-serif'; ag.fillText('use per year', 8, 140);
+  ag.fillStyle = '#5E5E5E'; ag.font = '400 120px "PT Sans", Arial, sans-serif'; ag.fillText('schematic', 8, 300);
+  var AW = 33, AH = AW * ac.height / ac.width;
+  var axl = new T.Mesh(new T.PlaneGeometry(AW, AH), new T.MeshBasicMaterial({ map: canvasTex(ac), transparent: true, toneMapped: false, depthWrite: false }));
+  axl.position.set(X0 - BWd / 2 + AW / 2 - 0.5, Y0 + Hs[2] * SC + 2.5 + AH / 2, BZ + BDp / 2); axl.userData.noInk = true; axl.userData.noBounds = true; root.add(axl);
 
   anchors.years = K.anchor(root, X0 + 1 * DX - BWd / 2, Y0 + Hs[1] * SC * 0.3, BZ + BDp / 2, 'years');
   anchors.year6 = K.anchor(root, X0 + 5 * DX + BWd / 2, Y0 + Hs[5] * SC * 0.3, BZ + BDp / 2, 'year6');

@@ -18,8 +18,8 @@
       { at: 'muscle', text: 'in a muscle', sub: 'gives: 3 joints of an arm', color: C.muscle, side: 't' },
       { at: 'skin', text: 'on the skin', sub: 'signal: blurred', color: C.skin, side: 'r' }] },
     3: { model: 'unused-prosthesis', camera: { zoom: 1 }, tags: [
-      { at: 'case', text: '57.7 million', sub: 'people live with a major limb amputation', side: 't' },
-      { at: 'forearm', text: '9 % to 44 %', sub: 'stop using their arm prosthesis', color: C.muscle, side: 't' },
+      { at: 'opening', text: '57.7 million', sub: 'people live with a major limb amputation', side: 't' },
+      { at: 'forearm', text: '9 % and 44 %', sub: 'stop using their arm prosthesis (two surveys)', color: C.muscle, side: 't' },
       { at: 'hand', text: 'too little function', side: 'r' },
       { at: 'socket', text: 'poor comfort', side: 'l' },
       { at: 'battery', text: 'too much weight', side: 'b' }] },
