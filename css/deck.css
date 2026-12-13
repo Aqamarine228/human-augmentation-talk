@@ -1,0 +1,142 @@
+/* Deck 2 · 1920 × 1080 stage, letterboxed. Light FAU stage, PT Serif titles + PT Sans text (css/fonts.css, bundled).
+ * Type comes from two variables: --ft-text (text, tags, presenter view), --ft-title (titles, overview, presenter headings). */
+:root { --ft-text: 'PT Sans', 'Segoe UI', Arial, sans-serif; --ft-title: 'PT Serif', Georgia, serif; --ft-title-ls: 0; }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+body { font-family: var(--ft-text); color: #1A1A1A; -webkit-font-smoothing: antialiased; }
+.still *, .still *::before, .still *::after { transition: none !important; animation: none !important; }
+
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; background: radial-gradient(ellipse 70% 80% at 71% 52%, #FFFFFF 0, #F7F9FC 55%, #EEF2F8 100%); overflow: hidden; cursor: default; }
+#gl { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: block; }
+.panel-bg { position: absolute; left: 0; top: 0; width: 806px; height: 1080px; pointer-events: none; background: rgba(255,255,255,0.55); box-shadow: 1px 0 0 #E3E9F3; }
+#slot { position: absolute; left: 900px; top: 170px; width: 920px; height: 790px; box-sizing: border-box; border: 3px dotted rgba(160,177,198,0.75); border-radius: 28px; opacity: 0; transition: opacity .5s ease; pointer-events: none; }
+#slot.on { opacity: 1; }
+
+/* text panel, left */
+.panel { position: absolute; left: 84px; top: 96px; width: 660px; --fs: 30px; opacity: 0; transform: translateY(10px); transition: opacity .35s ease, transform .35s ease; }
+.panel.shown { opacity: 1; transform: none; }
+.panel .bar { width: 64px; height: 7px; border-radius: 4px; margin-bottom: 26px; }
+.panel h1 { font-family: var(--ft-title); font-weight: 700; font-size: 48px; line-height: 1.12; letter-spacing: var(--ft-title-ls); color: #041E42; margin: 0 0 18px; }
+.panel .sub { font-size: calc(var(--fs) + 1px); line-height: 1.3; color: #5E5E5E; margin: 0 0 30px; }
+.panel ul { list-style: none; margin: 0; padding: 0; }
+.panel h1, .panel .sub, .panel li { text-wrap: pretty; }   /* no single word alone on a last line */
+.nb { white-space: nowrap; }   /* short hyphenated words (E-mail) never break at the hyphen */
+.panel li { font-size: var(--fs); line-height: 1.32; margin: 0 0 18px; padding-left: 30px; position: relative; }
+.panel li::before { content: ''; position: absolute; left: 0; top: calc(var(--fs) * 0.52); width: 12px; height: 3px; border-radius: 2px; background: #04316A; }
+.panel .backup { display: inline-block; margin: 0 0 16px; padding: 3px 14px; border-radius: 20px; font-size: 22px; font-weight: 600; letter-spacing: 0.04em; color: #5E5E5E; box-shadow: 0 0 0 1.5px #A0B1C6; }
+
+/* leader-line tags */
+#labels { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .35s ease; }
+#labels.on { opacity: 1; }
+#labels svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+#labels line { stroke: #041E42; stroke-width: 2; }
+#labels circle { fill: #041E42; stroke: #fff; stroke-width: 2; }
+.tag { position: absolute; left: 0; top: 0; display: flex; align-items: flex-start; gap: 12px; white-space: nowrap; font-size: 25px; line-height: 34px; font-weight: 600;
+  padding: 6px 16px; border-radius: 8px; color: #041E42; background: rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 1.5px #D3DCF2; }
+.tag i { flex: none; width: 14px; height: 14px; border-radius: 7px; margin-top: 10px; }
+.tag small { display: block; font-size: 22px; line-height: 30px; font-weight: 400; color: #5E5E5E; }
+.tag small.wrap { white-space: normal; }   /* optional per-tag `wrap: px`: the sub line breaks into several lines */
+
+/* "where are we": the place as a short text label beside the act bar above the title (colour set inline) */
+.panel .bar { position: relative; }
+.panel .where { position: absolute; left: 84px; top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 27px; line-height: 34px; font-weight: 600; }
+
+.foot { position: absolute; left: 84px; right: 84px; bottom: 30px; display: flex; align-items: center; gap: 20px; pointer-events: none; }
+.foot .track { flex: 1; height: 4px; border-radius: 2px; background: rgba(160, 177, 198, 0.35); }
+.foot .track[hidden] { display: block; visibility: hidden; }
+#progress { height: 100%; border-radius: 2px; background: #04316A; width: 0; transition: width .4s ease; }
+#counter { font-size: 20px; color: #5E5E5E; font-variant-numeric: tabular-nums; min-width: 70px; text-align: right; }
+.no-gl-msg { display: none; position: absolute; right: 60px; bottom: 80px; font-size: 22px; color: #5E5E5E; }
+#stage.no-gl .no-gl-msg { display: block; }
+
+/* notes overlay (N) */
+#notes { position: fixed; left: 3vw; right: 3vw; bottom: 3vh; max-height: 42vh; overflow: auto; z-index: 10; padding: 20px 28px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.97); box-shadow: 0 0 0 1.5px #A0B1C6, 0 12px 40px rgba(0,0,0,.25); font-size: 20px; line-height: 1.45; }
+#notes h2 { font-family: var(--ft-title); font-size: 20px; margin: 0 0 8px; color: #04316A; }
+#notes p { margin: 0; }
+
+/* overview (O): number, act colour bar, title; stage thumbnail once the slide has been shown. No model ids. */
+#overview { position: fixed; inset: 0; z-index: 20; overflow: auto; background: rgba(4, 30, 66, 0.94); padding: 3vh 3vw; }
+.ov-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
+.ov-card { all: unset; cursor: pointer; position: relative; display: block; aspect-ratio: 16 / 9; box-sizing: border-box; overflow: hidden;
+  background: #fff; border-radius: 10px; box-shadow: 0 0 0 2px transparent; }
+.ov-card:hover { box-shadow: 0 0 0 2px #D3DCF2; }
+.ov-card:focus-visible { box-shadow: 0 0 0 3px #fff; }
+.ov-card.cur { box-shadow: 0 0 0 4px #A0B1C6; }
+.ov-head { position: absolute; left: 12px; top: 10px; display: flex; align-items: center; gap: 8px; }
+.ov-bar { width: 26px; height: 5px; border-radius: 3px; }
+.ov-n { font: 700 15px/1 var(--ft-title); color: #5E5E5E; font-variant-numeric: tabular-nums; }
+.ov-b { font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0.05em; color: #5E5E5E; padding: 0 7px; border-radius: 9px; box-shadow: 0 0 0 1px #A0B1C6; }
+.ov-t { position: absolute; left: 12px; right: 12px; top: 34px; font: 700 clamp(13px, 1vw, 19px)/1.2 var(--ft-title); color: #041E42;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
+.ov-card.has-pic .ov-t { right: 47%; font-size: clamp(11px, 0.82vw, 16px); -webkit-line-clamp: 6; }
+.ov-pic { position: absolute; right: 4px; top: 4px; bottom: 4px; width: 46%; display: none; }
+.ov-card.has-pic .ov-pic { display: block; }
+.ov-pic canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+/* short hint (e.g. presenter popup blocked), fixed to the window */
+#hint { position: fixed; left: 50%; top: 24px; transform: translateX(-50%); z-index: 50; max-width: 80vw; padding: 14px 24px; border-radius: 10px;
+  background: #041E42; color: #fff; font: 600 20px/1.35 var(--ft-text); box-shadow: 0 10px 30px rgba(0,0,0,.3); pointer-events: none; }
+#hint[hidden] { display: none; }
+
+/* presenter view (?presenter=1): fills the window. Header (counts, step, link, clock, elapsed timer: 25 min limit),
+ * then two columns of equal height (now card growing, next card at the bottom | notes), key help on the bottom edge.
+ * deck.js fits the type: the now card 15-24 px, the notes 22-44 px so that the deck's longest note fits the panel. */
+body.presenter { background: #0E1A2C; overflow: auto; }
+body.presenter #stage, body.presenter #notes, body.presenter #overview { display: none !important; }
+#presenter { color: #E8EEFA; padding: 14px 24px 8px; font-size: 17px; box-sizing: border-box; }
+body.presenter #presenter { display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 420px; }
+.pv-top { flex: none; display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: baseline; margin-bottom: 12px; }
+.pv-count { font: 600 24px var(--ft-title); }
+.pv-step { font: 700 24px var(--ft-title); color: #0E1A2C; background: #F3C969; padding: 2px 12px; border-radius: 8px; }
+.pv-clock { font: 600 30px var(--ft-title); color: #A0B1C6; font-variant-numeric: tabular-nums; margin-left: auto; }
+.pv-timer { all: unset; cursor: pointer; font: 700 40px var(--ft-title); color: #fff; font-variant-numeric: tabular-nums; }
+.pv-timer small { font-size: 16px; font-weight: 500; color: #A0B1C6; }
+.pv-timer.idle { color: #A0B1C6; }
+.pv-timer.warn { color: #F3C969; }
+.pv-timer.over { color: #FF7A7A; }
+.pv-keys { flex: none; margin: 8px 0 0; color: #A0B1C6; font-size: 14px; line-height: 1.3; }
+.pv-link { font-size: 14px; font-weight: 600; padding: 2px 10px; border-radius: 999px; border: 1px solid currentColor; align-self: center; }
+.pv-link.on { color: #7FD6B4; }
+.pv-link.off { color: #FF9C9C; }
+.pv-warn { flex: none; margin: 0 0 12px; padding: 7px 16px; border-radius: 8px; background: #5A1F28; color: #FFE3E3; font-size: 18px; font-weight: 600; }
+.pv-warn[hidden] { display: none; }
+.pv-main { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(300px, 1fr) 1.7fr; grid-template-rows: minmax(0, 1fr); gap: 20px; }
+.pv-col { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.pv-card { background: #F8FAFD; color: #1A1A1A; border-radius: 10px; padding: 14px 18px; font-size: 18px; }
+.pv-col > .pv-card:first-child { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.pv-card h2 { font: 700 1.45em/1.2 var(--ft-title); color: #041E42; margin: 4px 0 6px; }
+.pv-card h3 { font: 700 22px/1.25 var(--ft-title); color: #041E42; margin: 4px 0 2px; }
+.pv-next { flex: none; background: #D3DCF2; }
+.pv-card ul { margin: 0.4em 0 0; padding-left: 1.1em; font-size: 1em; line-height: 1.35; }
+.pv-card li + li { margin-top: 0.3em; }
+.pv-sub { margin: 0; color: #5E5E5E; font-size: 0.95em; }
+.pv-lab { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5E5E5E; }
+.pv-place { display: block; margin-top: 10px; font-size: 0.9em; font-weight: 600; }
+.pv-notes { min-height: 0; overflow: auto; background: #fff; color: #1A1A1A; border-radius: 10px; padding: 18px 28px; font-size: 30px; line-height: 1.42; }
+.pv-txt { max-width: 37em; margin: 0 auto; }   /* about 75 characters per line at most, whatever the panel width */
+.pv-txt p { margin: 0 0 0.5em; }
+.pv-notes .pv-lab { margin-bottom: 10px; }
+.pv-txt .pv-trans { font-size: 0.72em; color: #5E5E5E; margin-top: 0.9em; }
+#debug-log { position: fixed; left: 0; right: 0; top: 0; z-index: 99; margin: 0; max-height: 40vh; overflow: auto; background: #fff3f3; color: #900; font: 12px/1.4 monospace; padding: 8px; }
+.panel.title-slide h1 { font-size: 64px; line-height: 1.06; margin-bottom: 22px; width: 700px; }   /* (PT Serif: "Human Augmentation" is 687 px wide) */
+.panel.title-slide .sub { font-size: 32px; color: #04316A; margin-bottom: 44px; }
+.panel .quiet { font-size: 22px; line-height: 1.35; color: #5E5E5E; margin: -14px 0 30px; text-wrap: pretty; }   /* the seminar line (slides 1 and 27): small, no dash */
+.panel.title-slide .quiet { margin: -28px 0 44px; }
+
+/* reference list (References slide): two columns in the text panel */
+.panel.refs-slide { width: 700px; }
+.panel.refs-slide .sub { margin-bottom: 18px; }
+.reflist { columns: 2; column-gap: 34px; }
+.reflist section { break-inside: avoid; margin: 0 0 14px; }
+.reflist h3 { font: 700 19px/1.25 var(--ft-title); letter-spacing: 0.02em; color: #04316A; margin: 0 0 4px; }
+.reflist ol { list-style: none; margin: 0; padding: 0; }
+.reflist li { font-size: 21px; line-height: 1.28; color: #1A1A1A; }
+.panel .reflist li { font-size: 21px; line-height: 1.26; margin: 0; padding-left: 0; }
+.panel .reflist li::before { display: none; }
+
+/* step reveal: dots beside the page number */
+#stepdots { display: flex; gap: 9px; align-items: center; }
+#stepdots[hidden] { display: none; }
+#stepdots i { width: 9px; height: 9px; border-radius: 5px; background: rgba(160, 177, 198, 0.4); transition: background .3s ease, transform .3s ease; }
+#stepdots i.on { background: #A0B1C6; }
+#stepdots i.cur { background: #04316A; transform: scale(1.2); }

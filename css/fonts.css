@@ -1,0 +1,7 @@
+/* PT Sans (text, tags, labels) and PT Serif (titles), ParaType, free licence: see fonts/PT-fonts-LICENSE.txt.
+ * local() first (installed on macOS), then the bundled WOFF2 extracted from the Mac's own font files (Latin subset), so the
+ * deck looks the same on any computer and offline. PT has Regular and Bold only: weights 400-500 use Regular, 600-800 Bold. */
+@font-face{font-family:'PT Sans';font-style:normal;font-weight:400 500;font-display:swap;src:local('PT Sans'),local('PTSans-Regular'),url('../fonts/PTSans-Regular.woff2') format('woff2')}
+@font-face{font-family:'PT Sans';font-style:normal;font-weight:600 800;font-display:swap;src:local('PT Sans Bold'),local('PTSans-Bold'),url('../fonts/PTSans-Bold.woff2') format('woff2')}
+@font-face{font-family:'PT Serif';font-style:normal;font-weight:400 500;font-display:swap;src:local('PT Serif'),local('PTSerif-Regular'),url('../fonts/PTSerif-Regular.woff2') format('woff2')}
+@font-face{font-family:'PT Serif';font-style:normal;font-weight:600 800;font-display:swap;src:local('PT Serif Bold'),local('PTSerif-Bold'),url('../fonts/PTSerif-Bold.woff2') format('woff2')}
